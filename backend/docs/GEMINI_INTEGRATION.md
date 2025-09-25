@@ -9,18 +9,20 @@ The application now includes comprehensive Google Gemini AI integration for both
 ### 1. **Intelligent Field Parsing**
 - Uses Gemini AI to understand natural language instructions
 - Identifies specific data fields requested by users
-- Provides confidence scores and reasoning
+- Provides confidence scores and reasoning for field selection
 
-### 2. **AI-Powered HTML Extraction**
+### 2. **AI-Powered HTML Extraction with Per-Field Confidence**
 - Directly extracts data from HTML using Gemini's understanding
+- Provides both overall confidence and individual field confidence scores
 - No need for predefined CSS selectors
 - Handles complex page structures intelligently
 - Automatically preprocesses HTML to stay within token limits
 
-### 3. **Smart Fallback System**
-- Automatic fallback to CSS selector-based extraction
+### 3. **Enhanced Smart Fallback System**
+- Automatic fallback to enhanced CSS selector-based extraction with per-field confidence
+- 6-strategy container discovery for maximum extraction success
 - Ensures service remains functional even without API access
-- Graceful degradation for large HTML content
+- Graceful degradation with confidence scoring for all methods
 
 ## Setup
 
@@ -56,14 +58,22 @@ The Gemini service:
 3. Returns structured field names with confidence scores
 4. Provides reasoning for the field selection
 
-### AI-Powered HTML Extraction
+### AI-Powered HTML Extraction with Per-Field Confidence
 
 After parsing the instruction, the system:
 1. **Preprocesses HTML**: Removes scripts, styles, and unnecessary attributes
 2. **Size Check**: Handles large HTML by extracting relevant sections
-3. **Gemini Extraction**: Sends clean HTML to Gemini with extraction instructions
-4. **Intelligent Analysis**: Gemini understands content context and extracts relevant data
-5. **Fallback Safety**: Uses CSS selectors if Gemini fails or is unavailable
+3. **Gemini Extraction**: Sends clean HTML to Gemini with enhanced prompts requesting field_confidence
+4. **Intelligent Analysis**: Gemini understands content context and provides confidence for each field
+5. **Enhanced Fallback**: Uses improved CSS selectors with semantic analysis if Gemini fails
+
+### Per-Field Confidence Guidelines
+The system provides confidence levels based on content structure:
+- **0.9-1.0**: Very high confidence (structured HTML, clear semantic markers)
+- **0.7-0.9**: High confidence (reasonable structure, good patterns)
+- **0.5-0.7**: Medium confidence (basic patterns, some uncertainty)
+- **0.3-0.5**: Low confidence (weak patterns, significant uncertainty)
+- **0.0-0.3**: Very low confidence (no clear patterns, fallback values)
 
 ### HTML Preprocessing Features
 - Removes script tags, styles, and comments
@@ -88,16 +98,25 @@ The system can identify these field types:
 
 ## API Response Format
 
-The API now includes both parsing and extraction information:
+The API now includes both parsing and extraction information with enhanced confidence scoring:
 
 ```json
 {
   "url": "https://example.com",
   "instruction": "Extract product name and price",
   "parsed_fields": ["title", "price"],
-  "extracted": {
-    "title": "Product Name",
-    "price": "$29.99"
+  "item_type": "product",
+  "extracted": [
+    {
+      "title": "Product Name",
+      "price": "$29.99"
+    }
+  ],
+  "confidence": 0.91,
+  "field_confidence": {
+    "title": 0.95,
+    "price": 0.87
+  },
   },
   "confidence": {
     "title": 0.95,

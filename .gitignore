@@ -1,5 +1,5 @@
-# Generated
-generated/*
+# logs
+backend/logs/*.log
 
 # Dependency directories
 node_modules/

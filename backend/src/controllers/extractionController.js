@@ -84,7 +84,8 @@ const processExtraction = async (req, res) => {
     let items = [];
     let method = "unknown";
     let reasoning = null;
-    let confidence = 0; // may be number or per-field (object)
+    let confidence = 0;
+    let fieldConfidence = null; // per-field confidence
 
     try {
       // 1) Prefer Gemini multi-item extraction
@@ -104,6 +105,7 @@ const processExtraction = async (req, res) => {
         method = geminiItems.method;
         reasoning = geminiItems.reasoning || null;
         confidence = geminiItems.confidence;
+        fieldConfidence = geminiItems.field_confidence || null;
         logger.info("Gemini items extraction successful", {
           requestId,
           recordId,
@@ -113,30 +115,7 @@ const processExtraction = async (req, res) => {
         });
       } else {
         // 2) CSS items fallback only (items-first contract)
-        logger.info("Falling back to CSS selector items extraction", {
-          requestId,
-          recordId,
-        });
-        const cssItems = htmlExtractor.extractItemsByCss(
-          html,
-          parsedFields,
-          itemType
-        );
-        if (
-          cssItems &&
-          Array.isArray(cssItems.extracted) &&
-          cssItems.extracted.length > 0
-        ) {
-          items = cssItems.extracted;
-          method = "css-selectors";
-          reasoning = "Items extraction using CSS selectors";
-          confidence = cssItems.confidence;
-        } else {
-          items = [];
-          method = "css-selectors";
-          reasoning = "No items found via Gemini or CSS fallback";
-          confidence = 0;
-        }
+        throw new Error("No items extracted by Gemini");
       }
     } catch (error) {
       logger.warn(
@@ -161,17 +140,38 @@ const processExtraction = async (req, res) => {
         method = "css-selectors";
         reasoning = "CSS selector items extraction due to Gemini failure";
         confidence = cssItems.confidence;
+        fieldConfidence = cssItems.field_confidence || null;
       } else {
         items = [];
         method = "css-selectors";
         reasoning = "No items found via CSS after Gemini failure";
         confidence = 0;
+        fieldConfidence = {};
+        // Initialize empty field confidence for all requested fields
+        parsedFields.forEach((field) => {
+          fieldConfidence[field] = 0;
+        });
       }
     }
 
+    // Ensure we always have field confidence
+    if (
+      !fieldConfidence ||
+      typeof fieldConfidence !== "object" ||
+      Object.keys(fieldConfidence).length === 0
+    ) {
+      fieldConfidence = {};
+      if (parsedFields && parsedFields.length > 0) {
+        parsedFields.forEach((field) => {
+          fieldConfidence[field] = confidence || 0;
+        });
+      }
+    }
+
+    // Also ensure fieldConfidence is not null in the response
+    fieldConfidence = fieldConfidence || {};
+
     // Compute unified confidence values
-    const fieldConfidence =
-      confidence && typeof confidence === "object" ? confidence : null;
     const overallConfidence =
       typeof confidence === "number"
         ? confidence
@@ -188,6 +188,7 @@ const processExtraction = async (req, res) => {
       itemCount: items.length,
       itemType,
       overallConfidence,
+      fieldConfidence,
     });
 
     // Store in database
@@ -197,7 +198,7 @@ const processExtraction = async (req, res) => {
       instruction,
       parsedFields,
       extracted: items,
-      confidence: overallConfidence,
+      confidence: fieldConfidence,
       htmlLength: html.length,
       requestId,
       geminiParsing: {
@@ -229,7 +230,7 @@ const processExtraction = async (req, res) => {
       item_type: itemType,
       extracted: items,
       confidence: overallConfidence,
-      field_confidence: fieldConfidence,
+      field_confidence: fieldConfidence, // Always provided now
       record_id: recordId,
       parsing_info: {
         method: geminiResult.source,
@@ -256,6 +257,11 @@ const processExtraction = async (req, res) => {
       requestId,
       recordId,
       responseSize: JSON.stringify(response).length,
+      hasFieldConfidence: !!response.field_confidence,
+      fieldConfidenceKeys: response.field_confidence
+        ? Object.keys(response.field_confidence)
+        : [],
+      overallConfidence: response.confidence,
     });
 
     res.json(response);

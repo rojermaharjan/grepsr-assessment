@@ -105,6 +105,12 @@ class ExtensionPopup {
       return;
     }
 
+    // instruction length should not exceed 1000 characters
+    if (instruction.length > 1000) {
+      this.showStatus("Instruction exceeds 1000 characters limit", "error");
+      return;
+    }
+
     this.setLoading(true);
     this.hideResults();
 
@@ -195,7 +201,7 @@ class ExtensionPopup {
 
     // Debug: Log the response structure
     console.log("Response data:", data);
-    console.log("Extraction info:", data.extraction_info);
+    console.log("Field confidence in response:", data.field_confidence);
 
     // Update results title and extraction info
     const itemCount = data.extracted.length;
@@ -304,6 +310,7 @@ class ExtensionPopup {
 
   displayConfidenceScores(confidence, fieldConfidence) {
     this.confidenceScores.innerHTML = "";
+    
     // Overall numeric confidence is always provided
     if (typeof confidence === "number") {
       const confidenceDiv = document.createElement("div");
@@ -312,15 +319,29 @@ class ExtensionPopup {
       this.confidenceScores.appendChild(confidenceDiv);
     }
 
-    // Optional field-level confidence
-    const perField =
-      fieldConfidence && typeof fieldConfidence === "object"
-        ? fieldConfidence
-        : null;
-    if (perField) {
+    // Field-level confidence display
+    const perField = fieldConfidence && typeof fieldConfidence === "object" ? fieldConfidence : null;
+    
+    if (perField && Object.keys(perField).length > 0) {
+      // Add a label for per-field confidence section
+      const fieldLabel = document.createElement("div");
+      fieldLabel.className = "confidence-field-label";
+      fieldLabel.textContent = "Field Confidence:";
+      this.confidenceScores.appendChild(fieldLabel);
+      
+      // Create confidence bars for each field
       Object.entries(perField).forEach(([field, conf]) => {
         this.createConfidenceBar(field, conf);
       });
+    } else {
+      // If no field confidence, show a placeholder or explanation
+      const noFieldConf = document.createElement("div");
+      noFieldConf.style.fontSize = "10px";
+      noFieldConf.style.color = "#888";
+      noFieldConf.style.fontStyle = "italic";
+      noFieldConf.style.marginTop = "4px";
+      noFieldConf.textContent = "Per-field confidence not available";
+      this.confidenceScores.appendChild(noFieldConf);
     }
   }
 
@@ -345,7 +366,7 @@ class ExtensionPopup {
     // Add percentage text
     const percentage = document.createElement("span");
     percentage.textContent = `${Math.round(confidence * 100)}%`;
-    percentage.style.fontSize = "11px";
+    percentage.style.fontSize = "10px";
     percentage.style.marginLeft = "8px";
     item.appendChild(percentage);
 

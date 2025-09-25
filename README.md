@@ -8,8 +8,9 @@ A Chrome Extension (Manifest v3) and Node.js backend service that uses **Google 
 - **🗣️ Natural Language Processing**: Describe what data you want in plain English
 - **🧹 Smart HTML Preprocessing**: Automatic optimization reduces token usage by 60-90%
 - **🎯 Dual Processing**: AI extraction with CSS selector fallbacks
-- **🔍 Chrome Extension (MV3)**: Simple popup interface for data extraction
-- **📊 Confidence Scoring**: AI-powered confidence levels for extracted data
+- **🔍 Chrome Extension (MV3)**: Simple popup interface with per-field confidence display
+- **📊 Advanced Confidence Scoring**: Both overall and per-field confidence with visual indicators
+- **🎯 Enhanced CSS Fallbacks**: 6-strategy container discovery with semantic analysis
 - **💾 Database Storage**: Persistent storage of extractions and instructions
 - **🛡️ Security First**: Input validation, rate limiting, and secure handling
 - **⚡ Real-time Processing**: Fast extraction with immediate feedback
@@ -34,11 +35,11 @@ A Chrome Extension (Manifest v3) and Node.js backend service that uses **Google 
 
 ### Backend Components:
 - **Express.js API**: RESTful endpoints for data processing
-- **🆕 Gemini AI Integration**: Intelligent field parsing and HTML extraction
+- **🆕 Gemini AI Integration**: Intelligent field parsing and HTML extraction with per-field confidence
 - **🆕 HTML Preprocessor**: Optimizes HTML for AI processing (60-90% size reduction)
-- **🆕 Smart Fallbacks**: CSS selector backup when AI is unavailable
+- **🆕 Enhanced CSS Fallbacks**: 6-strategy container discovery with semantic analysis and dynamic selectors
 - **Instruction Parser**: Interprets natural language requests
-- **HTML Extractor**: Enhanced with AI-powered extraction
+- **HTML Extractor**: Enhanced with AI-powered extraction and robust fallback mechanisms
 - **SQLite Database**: Stores instructions, extractions, and metadata
 - **Security Middleware**: Rate limiting, CORS, input validation
 
@@ -111,6 +112,8 @@ The backend will be available at `http://localhost:3000`
    - "Get all the product information available"
    - "Extract review scores and customer feedback"
 4. Click "Extract Data" and view AI-powered results with confidence scores
+5. **New**: View individual field confidence levels with visual progress bars
+6. Results persist across browser sessions for easy reference
 
 ## 🤖 AI Features
 
@@ -119,13 +122,21 @@ The system uses Gemini AI to understand your instructions:
 - **Context Understanding**: AI knows "product name" means "title"
 - **Implicit Requests**: "product info" automatically finds title, price, description
 - **Flexible Language**: Works with various phrasings and terminology
-- **Confidence Scoring**: AI provides reasoning for field selections
+- **Per-Field Confidence**: AI provides individual confidence scores for each extracted field
+- **Reasoning**: AI explains its field selection decisions
 
 ### Smart HTML Extraction
 - **Content Understanding**: AI reads and understands page content semantically
 - **No CSS Selectors Needed**: Works across different website designs
 - **Context Awareness**: Extracts relevant data based on page type
 - **Automatic Adaptation**: Handles complex layouts intelligently
+- **Fallback Intelligence**: Enhanced CSS extraction with 6-strategy container discovery
+
+### Enhanced Confidence System
+- **Overall Confidence**: General extraction reliability score (0-100%)
+- **Per-Field Confidence**: Individual confidence for each extracted field
+- **Visual Indicators**: Chrome extension displays confidence bars with color coding
+- **Confidence Guidelines**: 90-100% (structured HTML), 70-90% (reasonable structure), 50-70% (basic patterns)
 
 ## 📖 API Documentation
 
@@ -148,11 +159,15 @@ Extract data from HTML using natural language instructions.
   "url": "https://example.com",
   "instruction": "Get the title and price",
   "parsed_fields": ["title", "price"],
-  "extracted": {
-    "title": "Example Product",
-    "price": "$29.99"
-  },
-  "confidence": {
+  "item_type": "product",
+  "extracted": [
+    {
+      "title": "Example Product",
+      "price": "$29.99"
+    }
+  ],
+  "confidence": 0.91,
+  "field_confidence": {
     "title": 0.95,
     "price": 0.87
   },
@@ -160,11 +175,13 @@ Extract data from HTML using natural language instructions.
   "parsing_info": {
     "method": "gemini",
     "confidence": 0.95,
-    "reasoning": "User explicitly requested product title and price"
+    "reasoning": "User explicitly requested product title and price",
+    "item_type": "product"
   },
   "extraction_info": {
     "method": "gemini",
-    "reasoning": "AI successfully analyzed HTML content"
+    "reasoning": "AI successfully analyzed HTML content",
+    "item_count": 1
   },
   "preprocessing_info": {
     "original_size": 120000,
@@ -176,10 +193,17 @@ Extract data from HTML using natural language instructions.
 ```
 
 ### Extraction Methods
-- **`gemini`**: Full AI extraction from HTML
+- **`gemini`**: Full AI extraction from HTML with per-field confidence
 - **`gemini-selective`**: AI extraction from relevant HTML sections (for large pages)
-- **`css-selectors`**: Fallback CSS selector-based extraction
-- **`css-selectors-fallback`**: CSS extraction due to Gemini failure
+- **`css-selectors`**: Enhanced CSS selector-based extraction with 6-strategy container discovery
+- **`css-selectors-fallback`**: Robust CSS extraction due to Gemini failure with semantic analysis
+
+### Enhanced CSS Fallback Features
+- **6-Strategy Container Discovery**: Direct selectors, regex matching, structured data, pattern analysis, structural analysis, content-based discovery
+- **Semantic Field Analysis**: Field-specific extraction patterns with confidence boosting
+- **Dynamic Selector Generation**: AI-powered selector inference from successful extractions
+- **Priority-Based Matching**: Higher-priority selectors get better confidence scores
+- **Meta Tag Fallbacks**: Comprehensive Open Graph and Twitter Card support
 
 ### GET /health
 

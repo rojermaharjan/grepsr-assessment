@@ -330,11 +330,13 @@ class GeminiExtractor {
         itemType,
         itemCount: extractedData.items ? extractedData.items.length : 0,
         confidence: extractedData.confidence,
+        fieldConfidence: extractedData.field_confidence || null,
       });
 
       return {
         extracted: extractedData.items || [], // Array of extracted items
         confidence: extractedData.confidence,
+        field_confidence: extractedData.field_confidence || null,
         method: "gemini",
         reasoning: extractedData.reasoning || null,
         itemCount: extractedData.items ? extractedData.items.length : 0,
@@ -375,6 +377,10 @@ class GeminiExtractor {
           }
         ],
         "confidence": 0.90,
+        "field_confidence": {
+          "field1": 0.95,
+          "field2": 0.85
+        },
         "reasoning": "Brief explanation of how you found the items"
       }
 
@@ -386,9 +392,17 @@ class GeminiExtractor {
       5. For images, return the src URL
       6. For links, return the href URL
       7. If a field cannot be found for an item, return an empty string ""
-      8. Confidence should be 0.0-1.0 based on how certain you are about finding all items
-      9. Each item in the array should have the same field structure
-      10. If no items are found, return an empty array []
+      8. Overall confidence should be 0.0-1.0 based on how certain you are about finding all items
+      9. Field confidence should be 0.0-1.0 for each requested field indicating how confident you are about that specific field extraction across all items
+      10. Each item in the array should have the same field structure
+      11. If no items are found, return an empty array []
+
+      Field Confidence Guidelines:
+      - 0.9-1.0: Field found in clear, structured HTML elements with semantic class names
+      - 0.7-0.9: Field found in reasonably structured HTML with good context
+      - 0.5-0.7: Field found but in less structured HTML or ambiguous context
+      - 0.3-0.5: Field found but with uncertainty about accuracy
+      - 0.0-0.3: Field not found or very low confidence in extraction
 
       Item Detection Rules:
       - Articles: Look for article tags, post containers, news items, blog entries
