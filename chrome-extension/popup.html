@@ -1,77 +1,81 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Web Data Extractor</title>
-    <link rel="stylesheet" href="popup.css">
-</head>
-<body>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
     <div class="container">
-        <div class="header">
-            <h1>🔍 Web Data Extractor</h1>
-            <p>Describe what data you want to extract from this page</p>
-            <div class="hint">Tip: Press Ctrl/Cmd + Enter to extract</div>
-            <div class="input-section header-input">
-                <textarea 
-                    id="instructionInput" 
-                    placeholder="e.g. Extract all products with name, price, and rating"
-                    rows="2"
-                ></textarea>
-                
-                <button id="sendButton" class="send-btn">
-                    <span class="btn-text">Extract Data</span>
-                    <span class="btn-loading" style="display: none;">
-                        <div class="spinner"></div>
-                        Processing...
-                    </span>
-                </button>
-            </div>
+      <div class="header">
+        <h1>🔍 Web Data Extractor</h1>
+        <p>Describe what data you want to extract from this page</p>
+        <p class="hint">Tip: Press Ctrl/Cmd + Enter to extract</p>
+        <div class="input-section header-input">
+          <textarea
+            id="instructionInput"
+            placeholder="e.g. Extract all products with name, price, and rating"
+            rows="2"
+            maxlength="500"
+          ></textarea>
+
+          <button id="sendButton" type="button" class="btn-send">
+            <span class="btn-text">Extract Data</span>
+            <span class="btn-loading" style="display: none">
+              <div class="spinner"></div>
+              Processing...
+            </span>
+          </button>
         </div>
-        
-        <div class="chat-container">
-            
-            <div id="statusMessage" class="status-message" style="display: none;"></div>
-            
-            <div id="results" class="results-section" style="display: none;">
-                <div class="results-header">
-                    <h3 id="resultsTitle">Extracted Data:</h3>
-                    <div id="extractionInfo" class="extraction-info"></div>
-                </div>
-                
-                <div id="extractedData"></div>
-                
-                <div class="metadata">
-                    <div class="parsed-fields">
-                        <strong>Detected Fields:</strong>
-                        <div id="parsedFields"></div>
-                    </div>
-                    
-                    <div class="confidence-scores">
-                        <strong>Confidence:</strong>
-                        <div id="confidenceScores"></div>
-                    </div>
-                    
-                    <div class="record-info">
-                        <small>Record ID: <span id="recordId"></span></small>
-                    </div>
-                </div>
+      </div>
+
+      <div class="content">
+        <div
+          id="statusMessage"
+          class="status-message"
+          style="display: none"
+        ></div>
+
+        <div id="results" class="results-section" style="display: none">
+          <div class="results-header">
+            <h3 id="resultsTitle">Extracted Data:</h3>
+            <div id="extractionInfo" class="extraction-info"></div>
+          </div>
+
+          <div class="metadata">
+            <div class="parsed-fields">
+              <strong>Detected Fields:</strong>
+              <div id="parsedFields"></div>
             </div>
-        </div>
-        
-        <div class="footer">
-            <div class="settings">
-                <label for="apiUrl">Backend URL:</label>
-                <input 
-                    type="text" 
-                    id="apiUrl" 
-                    value="http://localhost:3000"
-                    placeholder="http://localhost:3000"
-                >
+
+            <div class="confidence-scores">
+              <strong>Confidence:</strong>
+              <div id="confidenceScores"></div>
             </div>
+
+            <div class="record-info">
+              <small>Record ID: <span id="recordId"></span></small>
+            </div>
+          </div>
+
+          <div id="extractedData"></div>
         </div>
+      </div>
+
+      <div class="footer">
+        <div class="settings">
+          <label for="apiUrl">Backend URL:</label>
+          <input
+            type="text"
+            id="apiUrl"
+            value="http://localhost:3000"
+            placeholder="http://localhost:3000"
+          />
+        </div>
+      </div>
     </div>
-    
+
     <script src="popup.js"></script>
-</body>
+  </body>
 </html>
