@@ -29,8 +29,8 @@ class HTMLPreprocessor {
       // Step 1: Remove scripts, styles, and stylesheet links
       processedHtml = this.removeScriptsAndStyles(processedHtml);
 
-  // Step 2: Remove navs and common noise by class regex
-  processedHtml = this.removeNoise(processedHtml, { aggressive });
+      // Step 2: Remove navs and common noise by class regex
+      processedHtml = this.removeNoise(processedHtml, { aggressive });
 
       // Step 3: Normalize whitespace
       processedHtml = this.finalCleanup(processedHtml);
@@ -65,17 +65,22 @@ class HTMLPreprocessor {
       // Return minimal cleanup as fallback
       return {
         html: this.finalCleanup(
-          this.removeNoise(this.removeScriptsAndStyles(html), { aggressive: false })
+          this.removeNoise(this.removeScriptsAndStyles(html), {
+            aggressive: false,
+          })
         ),
         originalSize: html.length,
         finalSize: this.finalCleanup(
-          this.removeNoise(this.removeScriptsAndStyles(html), { aggressive: false })
+          this.removeNoise(this.removeScriptsAndStyles(html), {
+            aggressive: false,
+          })
         ).length,
         reduction: 0,
         error: error.message,
       };
     }
   }
+
   removeScriptsAndStyles(html) {
     const $ = cheerio.load(html, { decodeEntities: false });
     // Remove comments
@@ -99,12 +104,18 @@ class HTMLPreprocessor {
     // Remove nav elements directly
     $("nav").remove();
     // Remove safe structural noise tags
-    $("aside, footer, iframe, canvas, template, dialog, object, embed, portal").remove();
+    $(
+      "aside, footer, iframe, canvas, template, dialog, object, embed, portal"
+    ).remove();
     // Remove by ARIA roles
-    $('[role="navigation"], [role="search"], [role="complementary"], [role="banner"]').remove();
+    $(
+      '[role="navigation"], [role="search"], [role="complementary"], [role="banner"]'
+    ).remove();
     // Remove hidden/invisible elements
     $('[hidden], [aria-hidden="true"]').remove();
-    $('[style*="display:none" i], [style*="visibility:hidden" i], [style*="opacity:0" i]').remove();
+    $(
+      '[style*="display:none" i], [style*="visibility:hidden" i], [style*="opacity:0" i]'
+    ).remove();
 
     // Remove elements by core class regex patterns
     $("*").each((i, el) => {
@@ -140,9 +151,9 @@ class HTMLPreprocessor {
       $("*").each((i, el) => {
         const cls = ($(el).attr("class") || "").toString();
         const id = ($(el).attr("id") || "").toString();
-        const signature = (cls + ' ' + id).trim();
+        const signature = (cls + " " + id).trim();
         if (!signature) return;
-        for (const pattern of (this.aggressiveClassPatterns || [])) {
+        for (const pattern of this.aggressiveClassPatterns || []) {
           if (pattern.test(signature)) {
             $(el).remove();
             return;

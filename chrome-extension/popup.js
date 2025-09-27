@@ -310,7 +310,7 @@ class ExtensionPopup {
 
   displayConfidenceScores(confidence, fieldConfidence) {
     this.confidenceScores.innerHTML = "";
-    
+
     // Overall numeric confidence is always provided
     if (typeof confidence === "number") {
       const confidenceDiv = document.createElement("div");
@@ -320,15 +320,18 @@ class ExtensionPopup {
     }
 
     // Field-level confidence display
-    const perField = fieldConfidence && typeof fieldConfidence === "object" ? fieldConfidence : null;
-    
+    const perField =
+      fieldConfidence && typeof fieldConfidence === "object"
+        ? fieldConfidence
+        : null;
+
     if (perField && Object.keys(perField).length > 0) {
       // Add a label for per-field confidence section
       const fieldLabel = document.createElement("div");
       fieldLabel.className = "confidence-field-label";
       fieldLabel.textContent = "Field Confidence:";
       this.confidenceScores.appendChild(fieldLabel);
-      
+
       // Create confidence bars for each field
       Object.entries(perField).forEach(([field, conf]) => {
         this.createConfidenceBar(field, conf);

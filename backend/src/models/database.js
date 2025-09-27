@@ -1,23 +1,24 @@
-const sqlite3 = require('sqlite3').verbose();
-const path = require('path');
-const logger = require('../services/logger');
+const sqlite3 = require("sqlite3").verbose();
+const path = require("path");
+const logger = require("../services/logger");
 
 class Database {
   constructor() {
     this.db = null;
-    this.dbPath = process.env.DB_PATH || path.join(__dirname, '../../database.sqlite');
+    this.dbPath =
+      process.env.DB_PATH || path.join(__dirname, "../../database.sqlite");
   }
 
   async initialize() {
     return new Promise((resolve, reject) => {
       this.db = new sqlite3.Database(this.dbPath, (err) => {
         if (err) {
-          logger.error('Database connection failed', { error: err.message });
+          logger.error("Database connection failed", { error: err.message });
           reject(err);
           return;
         }
-        
-        logger.info('Connected to SQLite database', { path: this.dbPath });
+
+        logger.info("Connected to SQLite database", { path: this.dbPath });
         this.createTables().then(resolve).catch(reject);
       });
     });
@@ -42,11 +43,11 @@ class Database {
     return new Promise((resolve, reject) => {
       this.db.run(createExtractionRecordsTable, (err) => {
         if (err) {
-          logger.error('Failed to create tables', { error: err.message });
+          logger.error("Failed to create tables", { error: err.message });
           reject(err);
           return;
         }
-        logger.info('Database tables created successfully');
+        logger.info("Database tables created successfully");
         resolve();
       });
     });
@@ -61,7 +62,7 @@ class Database {
       extracted,
       confidence,
       htmlLength,
-      requestId
+      requestId,
     } = recordData;
 
     const query = `
@@ -81,23 +82,23 @@ class Database {
           JSON.stringify(extracted),
           JSON.stringify(confidence),
           htmlLength,
-          requestId
+          requestId,
         ],
-        function(err) {
+        function (err) {
           if (err) {
-            logger.error('Failed to insert extraction record', { 
+            logger.error("Failed to insert extraction record", {
               error: err.message,
               recordId,
-              requestId 
+              requestId,
             });
             reject(err);
             return;
           }
-          
-          logger.info('Extraction record inserted', { 
+
+          logger.info("Extraction record inserted", {
             recordId,
             requestId,
-            rowId: this.lastID 
+            rowId: this.lastID,
           });
           resolve(this.lastID);
         }
@@ -106,26 +107,26 @@ class Database {
   }
 
   async getExtractionRecord(recordId) {
-    const query = 'SELECT * FROM extraction_records WHERE record_id = ?';
-    
+    const query = "SELECT * FROM extraction_records WHERE record_id = ?";
+
     return new Promise((resolve, reject) => {
       this.db.get(query, [recordId], (err, row) => {
         if (err) {
-          logger.error('Failed to get extraction record', { 
+          logger.error("Failed to get extraction record", {
             error: err.message,
-            recordId 
+            recordId,
           });
           reject(err);
           return;
         }
-        
+
         if (row) {
           // Parse JSON fields
           row.parsed_fields = JSON.parse(row.parsed_fields);
           row.extracted = JSON.parse(row.extracted);
           row.confidence = JSON.parse(row.confidence);
         }
-        
+
         resolve(row);
       });
     });
@@ -137,23 +138,25 @@ class Database {
       ORDER BY created_at DESC 
       LIMIT ? OFFSET ?
     `;
-    
+
     return new Promise((resolve, reject) => {
       this.db.all(query, [limit, offset], (err, rows) => {
         if (err) {
-          logger.error('Failed to get extraction records', { error: err.message });
+          logger.error("Failed to get extraction records", {
+            error: err.message,
+          });
           reject(err);
           return;
         }
-        
+
         // Parse JSON fields for each row
-        const records = rows.map(row => ({
+        const records = rows.map((row) => ({
           ...row,
           parsed_fields: JSON.parse(row.parsed_fields),
           extracted: JSON.parse(row.extracted),
-          confidence: JSON.parse(row.confidence)
+          confidence: JSON.parse(row.confidence),
         }));
-        
+
         resolve(records);
       });
     });
@@ -163,9 +166,9 @@ class Database {
     if (this.db) {
       this.db.close((err) => {
         if (err) {
-          logger.error('Error closing database', { error: err.message });
+          logger.error("Error closing database", { error: err.message });
         } else {
-          logger.info('Database connection closed');
+          logger.info("Database connection closed");
         }
       });
     }
