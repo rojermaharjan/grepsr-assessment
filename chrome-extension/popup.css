@@ -240,6 +240,10 @@ body {
   font-weight: 600;
 }
 
+.data-item .data-value {
+  overflow-wrap: break-word;
+}
+
 .metadata {
   font-size: 12px;
   color: #242424;
@@ -254,11 +258,6 @@ body {
   color: #424242;
 }
 
-.parsed-fields div,
-.confidence-scores div {
-  margin-top: 4px;
-}
-
 .field-tag {
   display: inline-block;
   background: #1267b4;
@@ -270,8 +269,8 @@ body {
 }
 
 .confidence-item {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
   align-items: center;
   margin: 2px 0;
 }
