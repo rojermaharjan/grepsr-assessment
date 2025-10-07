@@ -22,10 +22,10 @@ class GeminiFieldParser {
       }
 
       this.genAI = new GoogleGenerativeAI(apiKey);
-      this.model = this.genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      this.model = this.genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
       this.isInitialized = true;
       logger.info(
-        "Gemini service initialized successfully with gemini-1.5-flash model"
+        "Gemini service initialized successfully with gemini-2.5-flash model"
       );
     } catch (error) {
       logger.error("Failed to initialize Gemini service", {
@@ -240,10 +240,10 @@ class GeminiExtractor {
       }
 
       this.genAI = new GoogleGenerativeAI(apiKey);
-      this.model = this.genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      this.model = this.genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
       this.isInitialized = true;
       logger.info(
-        "Gemini extractor initialized successfully with gemini-1.5-flash model"
+        "Gemini extractor initialized successfully with gemini-2.5-flash model"
       );
     } catch (error) {
       logger.error("Failed to initialize Gemini extractor", {
